@@ -1,5 +1,3 @@
 <x-layouts.app.frontend>
-    <flux:main>
-        {{ $slot }}
-    </flux:main>
+    {{ $slot }}
 </x-layouts.app.frontend>

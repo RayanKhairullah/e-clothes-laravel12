@@ -5,6 +5,9 @@
             <flux:navlist.item href="{{ route('settings.password') }}" wire:navigate>Password</flux:navlist.item>
             <flux:navlist.item href="{{ route('settings.appearance') }}" wire:navigate>Appearance</flux:navlist.item>
             <flux:navlist.item href="{{ route('settings.locale') }}" wire:navigate>Locale</flux:navlist.item>
+            @can('access dashboard')
+                <flux:navlist.item href="{{ route('settings.payment') }}" wire:navigate>Payment Settings</flux:navlist.item>
+            @endcan
         </flux:navlist>
     </div>
 

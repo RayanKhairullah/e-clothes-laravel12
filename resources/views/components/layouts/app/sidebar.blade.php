@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @include('partials.head')
 </head>
@@ -12,7 +12,7 @@
     </a>
 
     <div>
-        <flux:button href="{{ route('home') }}" icon="arrow-left" size="sm">
+        <flux:button href="{{ route('home') }}" icon="arrow-left" size="sm" variant="ghost">
             {{ __('global.go_to_frontend') }}
         </flux:button>
     </div>
@@ -20,31 +20,59 @@
     <flux:navlist variant="outline">
         <flux:navlist.group heading="Platform" class="grid">
             <flux:navlist.item icon="home" :href="route('admin.index')" :current="request()->routeIs('admin.index')">Dashboard</flux:navlist.item>
+            @can('view orders')
+                <flux:navlist.item icon="chart-bar" :href="route('admin.reports.index')" :current="request()->routeIs('admin.reports.*')">Sales Reports</flux:navlist.item>
+            @endcan
+            @can('access pos')
+                <flux:navlist.item icon="computer-desktop" :href="route('cashier.pos')" :current="request()->routeIs('cashier.pos')">
+                    POS (Cashier)
+                </flux:navlist.item>
+            @endcan
         </flux:navlist.group>
-        {{--        <flux:navlist.group heading="Monetization" class="grid">--}}
-        {{--            <flux:navlist.item icon="arrow-right" :href="route('dashboard')" :current="request()->routeIs('dashboard')">Overview</flux:navlist.item>--}}
-        {{--            <flux:navlist.item icon="arrow-right" :href="route('dashboard')" :current="request()->routeIs('dashboard')">Subscriptions</flux:navlist.item>--}}
-        {{--            <flux:navlist.item icon="arrow-right" :href="route('dashboard')" :current="request()->routeIs('dashboard')">Invoices</flux:navlist.item>--}}
-        {{--        </flux:navlist.group>--}}
-        @canany(['view users', 'view roles', 'view permissions'])
-            <flux:navlist.group heading="Users" class="grid">
-                @can('view users')
-                    <flux:navlist.item icon="user" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')">
-                        {{ __('users.title') }}
-                    </flux:navlist.item>
-                @endcan
-                @can('view roles')
-                    <flux:navlist.item icon="shield-user" :href="route('admin.roles.index')" :current="request()->routeIs('admin.roles.*')">
-                        {{ __('roles.title') }}
-                    </flux:navlist.item>
-                @endcan
-                @can('view permissions')
-                    <flux:navlist.item icon="shield-check" :href="route('admin.permissions.index')" :current="request()->routeIs('admin.permissions.*')">
-                        {{ __('permissions.title') }}
-                    </flux:navlist.item>
-                @endcan
-            </flux:navlist.group>
-        @endcanany
+        
+        <flux:navlist.group heading="E-Commerce" class="grid">
+            @can('view products')
+                <flux:navlist.item icon="shopping-bag" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.index')">
+                    Products
+                </flux:navlist.item>
+            @endcan
+
+            @can('view categories')
+                <flux:navlist.item icon="tag" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.index')">
+                    Categories
+                </flux:navlist.item>
+            @endcan
+            
+            @can('create products')
+                <flux:navlist.item icon="plus-circle" :href="route('admin.products.create')" :current="request()->routeIs('admin.products.create')">
+                    Add Product
+                </flux:navlist.item>
+            @endcan
+
+            @can('view users')
+                <flux:navlist.item icon="users" :href="route('admin.customers.index')" :current="request()->routeIs('admin.customers.*')">
+                    Customers
+                </flux:navlist.item>
+            @endcan
+        </flux:navlist.group>
+        
+        <flux:navlist.group heading="Users" class="grid">
+            @can('view users')
+                <flux:navlist.item icon="user" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')">
+                    {{ __('users.title') }}
+                </flux:navlist.item>
+            @endcan
+            @can('view roles')
+                <flux:navlist.item icon="shield-user" :href="route('admin.roles.index')" :current="request()->routeIs('admin.roles.*')">
+                    {{ __('roles.title') }}
+                </flux:navlist.item>
+            @endcan
+            @can('view permissions')
+                <flux:navlist.item icon="shield-check" :href="route('admin.permissions.index')" :current="request()->routeIs('admin.permissions.*')">
+                    {{ __('permissions.title') }}
+                </flux:navlist.item>
+            @endcan
+        </flux:navlist.group>
     </flux:navlist>
 
     <flux:spacer/>
@@ -69,14 +97,20 @@
     @endif
 
     <flux:navlist variant="outline">
-        {{--                <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">--}}
-        {{--                    Repository--}}
-        {{--                </flux:navlist.item>--}}
-
-        {{--                <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits" target="_blank">--}}
-        {{--                    Documentation--}}
-        {{--                </flux:navlist.item>--}}
+        <flux:navlist.item onclick="toggleTheme()" class="cursor-pointer">
+            <div class="flex items-center gap-2">
+                <svg id="sidebar-theme-toggle-dark-icon" class="hidden h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <svg id="sidebar-theme-toggle-light-icon" class="hidden h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+                <span id="theme-text">Toggle Theme</span>
+            </div>
+        </flux:navlist.item>
     </flux:navlist>
+
+    <flux:spacer/>
 
     @auth
         <!-- Desktop User Menu -->
@@ -181,6 +215,49 @@
 </flux:header>
 
 {{ $slot }}
+
+<script>
+    // Theme toggle functionality
+    function toggleTheme() {
+        const currentAppearance = localStorage.getItem('flux.appearance') || 'light';
+        const newAppearance = currentAppearance === 'dark' ? 'light' : 'dark';
+        
+        localStorage.setItem('flux.appearance', newAppearance);
+        
+        if (typeof applyTheme === 'function') {
+            applyTheme();
+        } else {
+            if (newAppearance === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+        const appearance = localStorage.getItem('flux.appearance') || 'light';
+        const darkIcon = document.getElementById('sidebar-theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('sidebar-theme-toggle-light-icon');
+        const themeText = document.getElementById('theme-text');
+        
+        if (appearance === 'dark') {
+            darkIcon?.classList.remove('hidden');
+            lightIcon?.classList.add('hidden');
+            if (themeText) themeText.textContent = 'Light Mode';
+        } else {
+            darkIcon?.classList.add('hidden');
+            lightIcon?.classList.remove('hidden');
+            if (themeText) themeText.textContent = 'Dark Mode';
+        }
+    }
+
+    // Initial icon sync
+    updateThemeIcon();
+    document.addEventListener('livewire:navigated', updateThemeIcon);
+</script>
 
 @fluxScripts
 <x-livewire-alert::scripts />

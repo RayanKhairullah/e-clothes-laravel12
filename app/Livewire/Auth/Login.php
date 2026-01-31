@@ -45,7 +45,16 @@ class Login extends Component
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        // Redirect based on user role
+        $user = Auth::user();
+        
+        if ($user->hasRole('super-admin')) {
+            $this->redirectIntended(default: route('admin.index', absolute: false), navigate: true);
+        } elseif ($user->hasRole('cashier')) {
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        } else {
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        }
     }
 
     /**

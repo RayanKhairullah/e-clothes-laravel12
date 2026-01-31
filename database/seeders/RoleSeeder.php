@@ -13,9 +13,39 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $role = Role::query()->updateOrCreate(['name' => 'Super Admin']);
-        $permissions = Permission::all()->pluck('name')->toArray();
-        $role->givePermissionTo($permissions);
+        // Super Admin Role
+        $superAdmin = Role::query()->updateOrCreate(['name' => 'Super Admin']);
+        $allPermissions = Permission::all()->pluck('name')->toArray();
+        $superAdmin->givePermissionTo($allPermissions);
+
+        // Cashier Role
+        $cashier = Role::query()->updateOrCreate(['name' => 'Cashier']);
+        $cashierPermissions = [
+            'access pos',
+            'view orders',
+            'create orders',
+            'view products',
+            'view categories',
+            'view customers',
+            'create customers',
+            'update customers',
+        ];
+        $cashier->givePermissionTo($cashierPermissions);
+
+        // Online Manager Role
+        $onlineManager = Role::query()->updateOrCreate(['name' => 'Online Manager']);
+        $onlineManagerPermissions = [
+            'view orders',
+            'update orders',
+            'view products',
+            'view categories',
+            'view customers',
+            'view shipments',
+            'create shipments',
+            'update shipments',
+            'view reports',
+        ];
+        $onlineManager->givePermissionTo($onlineManagerPermissions);
 
     }
 }
